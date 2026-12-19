@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Scoreboard Fish It</title>
+<meta name="claude:search" content="Scoreboard turnamen untuk game memancing Fish It di Roblox. Menampilkan podium tiga besar, timer hitung mundur 30 menit, dan tabel peringkat dengan nama dan poin pemain. Panitia bisa menambah pemain dan mengubah poin langsung di halaman. Tampilan gelap bergaya papan skor siaran e-sport.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eaf0f9;--panel:#fff;--row:#f1f5fb;--line:#d3dcec;--tx:#13203b;--mut:#5a6a8a;--acc:#1f6feb;--bar:#16a34a;--gold:#d99a00;--sil:#8794ab;--bro:#c2692a;--danger:#dc2626;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1220;--panel:#101b32;--row:#15233f;--line:#223458;--tx:#e8eefc;--mut:#8ea1c6;--acc:#4c8dff;--bar:#22c55e;--gold:#f5b301;--sil:#aab4c8;--bro:#e0772b;--danger:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1220;--panel:#101b32;--row:#15233f;--line:#223458;--tx:#e8eefc;--mut:#8ea1c6;--acc:#4c8dff;--bar:#22c55e;--gold:#f5b301;--sil:#aab4c8;--bro:#e0772b;--danger:#f87171;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.ttl{width:320px;max-width:100%;text-align:center}
+.under{margin-top:14px;justify-content:center}
+h1{margin:0;text-indent:.14em;font-size:22px;letter-spacing:.14em;font-weight:800}
+.sub{color:var(--mut);font-size:13px}
+.clock{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#time{font:700 30px/1 ui-monospace,Menlo,Consolas,monospace;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--row);width:140px;min-width:130px;text-align:center}
+#time.run{color:var(--bar)}#time.end{color:var(--danger)}
+button,select,input{font:inherit;color:var(--tx)}
+button{background:var(--row);border:1px solid var(--line);border-radius:7px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.warn{color:var(--danger)}
+input,select{background:var(--row);border:1px solid var(--line);border-radius:7px;padding:7px 10px;min-width:0}
+.mins{width:64px}
+.podium{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:10px;align-items:end;margin:18px 0 14px}
+.pod{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 8px}
+.pod.p1{padding-top:26px;padding-bottom:22px;border-color:var(--gold);box-shadow:0 0 34px -8px var(--gold)}
+.pod.p2{padding-bottom:14px}.pod.p3{padding-bottom:8px}
+.medal{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;background:var(--sil)}
+.p1 .medal{width:60px;height:60px;font-size:28px;background:var(--gold)}.p3 .medal{background:var(--bro)}
+.pn{font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pu{color:var(--mut);font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps{font:700 22px/1.1 ui-monospace,Menlo,Consolas,monospace}.p1 .ps{font-size:30px;color:var(--gold)}
+.ps small{font:600 13px system-ui,sans-serif;color:var(--mut)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.r{display:grid;grid-template-columns:28px minmax(0,2.6fr) minmax(70px,1fr) 104px;gap:6px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--line);font-size:14px}
+.r:last-child{border-bottom:0}
+.r.h{color:var(--mut);font-size:12px;background:var(--row)}
+.r.d{background:linear-gradient(90deg,color-mix(in srgb,var(--bar) 24%,transparent) var(--p),transparent var(--p))}
+.r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc{text-align:center;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace}
+.ctl{display:flex;justify-content:flex-end;gap:3px}
+.ic{width:15px;height:15px;display:block;margin:4px 0}
+#rs{padding:7px 10px;background:#24365d;border-color:#24365d}
+.ic2{width:21px;height:21px;display:block}.ctl button{padding:1px 8px;line-height:1.5}
+.empty{padding:18px;color:var(--mut);text-align:center}
+.panel{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.panel .sp{flex:1}
+.acts{display:flex;gap:8px}
+.more{margin:8px 2px 0;color:var(--mut);font-size:13px}
+@media (max-width:520px){.ttl{width:100%}.r{grid-template-columns:24px minmax(0,1.2fr) minmax(60px,1fr) 104px}.r span.dn{display:none}.r.h span.dn{display:none}}
+@media (max-width:480px){#time{font-size:24px;width:120px;min-width:110px}.podium{gap:6px}.ps{font-size:18px}.p1 .ps{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="ttl"><h1>GALATAMA</h1><div class="sub">Fish It!</div></div>
+  </div>
+
+  <div class="podium" id="podium"></div>
+  <div class="tbl" id="c1"></div>
+  <div class="top under">
+    <div class="clock">
+      <input id="time" value="30:00" inputmode="numeric" maxlength="6" aria-label="Timer, menit:detik" title="Ketuk untuk mengubah waktu (menit:detik)">
+      <button class="pri" id="go">Mulai</button>
+      <button id="rs" aria-label="Reset timer" title="Reset timer"><img class="ic2" alt="" src="data:image/png;base64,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"></button>
+    </div>
+  </div>
+  <div class="more" id="more"></div>
+
+  <form class="panel" id="add" autocomplete="off">
+    <input id="dn" placeholder="Nama" required maxlength="24" aria-label="Nama">
+    <button class="pri" type="submit">Tambah pemain</button>
+    <span class="sp"></span>
+    <div class="acts"><button type="button" id="zero">Nolkan poin</button><button type="button" id="clr" class="warn">Hapus semua</button></div>
+  </form>
+</div>
+
+<script>
+var KEY="fishit-scoreboard-v1",seq=0,P=[],left=1800,total=1800,endAt=0,tm=null,lts=0;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function snap(){return{v:2,ts:Date.now(),p:P,tot:total,left:left,end:tm?endAt:0}}
+function idb(cb){try{var r=indexedDB.open("fishit",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv")};r.onsuccess=function(){cb(r.result)};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
+function idbPut(o){idb(function(d){if(!d)return;try{d.transaction("kv","readwrite").objectStore("kv").put(o,"s")}catch(e){}})}
+function idbGet(f){idb(function(d){if(!d)return f(null);try{var q=d.transaction("kv").objectStore("kv").get("s");q.onsuccess=function(){f(q.result||null)};q.onerror=function(){f(null)}}catch(e){f(null)}})}
+function save(){var o=snap();lts=o.ts;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}idbPut(o)}
+function apply(v){clearInterval(tm);tm=null;if(Array.isArray(v)){P=v;return}if(v&&Array.isArray(v.p)){P=v.p;total=v.tot>0?v.tot:1800;left=typeof v.left==="number"?v.left:total;if(v.end>0){left=Math.max(0,Math.round((v.end-Date.now())/1000));if(left>0){endAt=v.end;tm=setInterval(tick,250)}}}}
+function fix(){seq=0;P.forEach(function(p){seq=Math.max(seq,p.t||0)});P.forEach(function(p){if(!p.t)p.t=++seq})}
+function load(){var v=null;try{v=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}apply(v);lts=(v&&v.ts)||0}
+function $(i){return document.getElementById(i)}
+function sorted(){return P.slice().sort(function(a,b){return b.s-a.s||(a.t||0)-(b.t||0)})}
+function pod(p,n,cls){return '<div class="pod '+cls+'"><div class="medal">'+n+'</div><div class="pn">'+(p?esc(p.d||p.u):"Belum ada")+'</div><div class="ps">'+(p?p.s+' <small>Poin</small>':"-")+'</div></div>'}
+function rows(list,from,max){
+  var h='<div class="r h"><span>#</span><span>Nama</span><span class="sc">Poin</span><span></span></div>';
+  if(!list.length)return h+'<div class="empty">Belum ada pemain. Tambahkan lewat formulir di bawah.</div>';
+  return h+list.map(function(p,i){
+    var pc=max?Math.round(p.s/max*100):0;
+    return '<div class="r d" style="--p:'+pc+'%"><span>'+(from+i)+'</span><span>'+esc(p.d||p.u)+'</span><span class="sc">'+p.s+'</span><span class="ctl"><button data-a="m" data-id="'+p.id+'" aria-label="Kurangi poin">-</button><button data-a="p" data-id="'+p.id+'" aria-label="Tambah poin">+</button><button data-a="x" data-id="'+p.id+'" class="warn" aria-label="Hapus pemain" title="Hapus pemain"><img class="ic" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAE0UlEQVR42s2aO4gkVRSGv1td049pwV0RQRBW8S2C+EgEwxVNDEUQwcjEB5iYGSiKGgmyhoKRbmYmCEZisiAIgoGiqKCwom5Pz4y7PT1dD4M9Fw/He6tuTdU6e6Go7q77OOf85/HfW+12Tp9mgDYCSuBx4BXgXmAC1PK8Bi4CXwNvA+fUmF4tH0D4TAR5EXhPvofaSeAm4FHgGeAT6VsdpwLeig8BZ+S3DfAZ8BvgFAKnBKEZ8BFwD/BzXyX6KuAFfE7uJfAscDbS/yVBaSoovNFXgayDkKHmF74FKMSiZwWZLTFQDoxlrQ+A36XvXT3XbkUgE+jrhIVOyFxT5VaVGuvks5M+OXC9cq9Y82NcDKU8wbquYRHf51UJ0KXKLLURBOAAeF7i4Cfldk0INBoxj1i+Ah4B3pHsYS1gJ9yX4M2B14319Oca2JX7GJibfs6glgEL4AXgm1C85BHYAN4H7uPqaG8CT4RiIo9AhhSiUr5nxyR4KWvPY/GSR6wPsJLv1TFavhKjrrvEgEfh5ECVeohCe+IoafRd4EbJ2Sm5ue6Rz13EiJXI+GOqC+lOZ7j6Wt0FAR/Ebwk92DT0r48oQOx7IZX8NeBDKY7rri5UykQlcMMxBnHRl8ydVxPlxkczpawzPlyJ5XQ2sdV5FMlypTz7sw3hlPy+lH768mMLoc2jwPORKL8wY/w1An4NzJ2p+Xb7sFGv9U4gU9RipSeBO4CPleW8tb8D7gYeBP4w43ylvxN42fAqvdbeEAgsTF/vOivgS7l/rp55Qb4VC/4iadDyqU9l7BdGaM+NSuFYvRFYRnJ1LgXGCTEL7dacImXWupl8vi5i5QPZR/dGYE+lsNooMJLfVkegwp6qzCJCXpKrNwJ/K0tYC2+pxQhkotA6Tu2dfb3psm5nBC7JZJbXO2DbCGNdhAbFDuQ+b9hjFH1cyA9aN6SziREmtnsLcSE/ZhxZdy/FyFkiQkszub9PjTAkuJBPmT6dbjfUn1Yi2KaAM5MRUaBMPUVQLncon2eRuXeHVGAn4ot+8cOOHKdQmW0c6bMz1LmQLmbWSnMVJ03WcgEFihYXWgypwF8tQbxJ3Hrq45V1xIWuiAIXIr/PlQJFh33ARqXe/0WBRQsCa1ML2pruv92SOOo+ClhGavtPDQtNdaG1QmySmPl6IRDLydsqKDcNFqsCLmTrgK3gu0MisIzsqiYqjXZJpZr8jQPrbVKodBcF9iOMc6YQKDsE8WFEAc2/9odAwLeLEWY4DRSmFIOUATe0CqyGjIGVYaRWgY3iQ3ViFvJtK0AE94dSwNPmwjBSZ+pA2bEOaPaaR5hoRfO7iWQEmvjQOBKYqQhsKRR1SyJyQygwi7hFGxJ7alcXQmCRqkDeQYFQNR4rIxwEjgezhqSQyfjxUfcCqQqE6IRTFqzMvphAdc4CSaGSax4QdpEqVJc3LxcCJw63Aw8Dt8oBVi1Gqbn88vtm4H7gNvUM4DF59jRwrQrYNvbbG4HaWOsaOdzaqGD056Gn5HAr59//TfhnD8jJ3SRy6nfFFHCBoByp8yEryNykY82NJoHfvTKth7pdXMifPJ+T9Jbz3xfYMUFiz7KIwrkI/xUNL7e7KuAXOi8++4O4jFbCJcxhL3vKUQHfA09x+TDYpSDwD+4UkBBgYkDHAAAAAElFTkSuQmCC"></button></span></div>'}).join("")}
+function render(){
+  var s=sorted(),max=s.length?Math.max(s[0].s,1):1;
+  var w=s.filter(function(p){return p.s>0});
+  $("podium").innerHTML=pod(w[1],2,"p2")+pod(w[0],1,"p1")+pod(w[2],3,"p3");
+  $("c1").innerHTML=rows(s,1,max);
+  $("more").textContent=s.length+" pemain";
+}
+function fmt(n){var m=Math.floor(n/60),s=n%60;return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
+function paint(){var t=$("time");if(tm||document.activeElement!==t)t.value=fmt(left);t.readOnly=!!tm;t.className=tm?"run":(left===0?"end":"");$("go").textContent=tm?"Jeda":(left===0?"Selesai":"Mulai");$("go").disabled=left===0&&!tm}
+function tick(){left=Math.max(0,Math.round((endAt-Date.now())/1000));if(left===0){clearInterval(tm);tm=null;save()}paint()}
+function parseT(s){s=String(s).trim().replace(/[.,;]/g,":");var m=s.split(":"),mm=parseInt(m[0],10)||0,ss=m.length>1?(parseInt(m[1],10)||0):0,t=mm*60+ss;return t<1?0:Math.min(5999,t)}
+$("go").onclick=function(){if(tm){clearInterval(tm);tm=null;save();paint();return}if(left===0)return;endAt=Date.now()+left*1000;tm=setInterval(tick,250);save();paint()};
+$("rs").onclick=function(){clearInterval(tm);tm=null;left=total;save();paint()};
+$("time").onfocus=function(){this.select()};
+$("time").onkeydown=function(e){if(e.key==="Enter")this.blur()};
+$("time").onchange=function(){if(!tm){var t=parseT(this.value);if(t){total=t;left=t}}this.value=fmt(left);save();paint()};
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-a]");if(!b)return;
+  var p=P.find(function(x){return x.id===b.dataset.id});if(!p)return;
+  var st=1;
+  if(b.dataset.a==="p"){p.s+=st;p.t=++seq}
+  if(b.dataset.a==="m"){var o=p.s;p.s=Math.max(0,p.s-st);if(p.s!==o)p.t=++seq}
+  if(b.dataset.a==="x")P=P.filter(function(x){return x!==p});
+  save();render()});
+$("add").onsubmit=function(e){e.preventDefault();var u=$("dn").value.trim();if(!u)return;
+  P.push({id:uid(),u:u,d:u,s:0,t:++seq});$("dn").value="";$("dn").focus();save();render()};
+function twice(btn,label,fn){var t=null;btn.onclick=function(){
+  if(t){clearTimeout(t);t=null;btn.textContent=label;fn();return}
+  btn.textContent="Yakin? Klik lagi";t=setTimeout(function(){t=null;btn.textContent=label},3000)}}
+twice($("zero"),"Nolkan poin",function(){sorted().forEach(function(p){p.s=0;p.t=++seq});save();render()});
+twice($("clr"),"Hapus semua",function(){P=[];save();render()});
+load();fix();render();paint();idbGet(function(r){if(r&&r.ts>lts){apply(r);lts=r.ts;fix();render();paint()}});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+</script>
+</body>
+</html>
