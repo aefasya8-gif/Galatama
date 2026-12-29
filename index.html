@@ -16,7 +16,13 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-appl
 .top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
 .ttl{width:320px;max-width:100%;text-align:center}
 .under{margin-top:14px;justify-content:center}
-.thwrap{display:flex;justify-content:center;margin:22px 0 8px}
+[hidden]{display:none!important}
+.thwrap{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px 0 8px}
+.bd{display:inline-block;font-size:12px;padding:2px 10px;border-radius:7px;background:var(--row);border:1px solid var(--line);color:var(--mut)}
+.bd.on{color:var(--bar);border-color:var(--bar)}
+body.view .ctl,body.view #go,body.view #rs,body.view #add,body.view .r.h span:last-child{display:none}
+body.view .r{grid-template-columns:28px minmax(0,2fr) minmax(60px,1fr)}
+body.view #time{pointer-events:none}
 #th{padding:8px 16px}
 h1{margin:0;text-indent:.14em;font-size:22px;letter-spacing:.14em;font-weight:800}
 .sub{color:var(--mut);font-size:13px}
@@ -65,7 +71,7 @@ input,select{background:var(--row);border:1px solid var(--line);border-radius:7p
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="ttl"><h1>GALATAMA</h1><div class="sub">Fish It!</div></div>
+    <div class="ttl"><h1>GALATAMA</h1><div class="sub">Fish It!</div><div style="margin-top:6px"><span class="bd" id="mode"></span></div></div>
   </div>
 
   <div class="podium" id="podium"></div>
@@ -85,19 +91,24 @@ input,select{background:var(--row);border:1px solid var(--line);border-radius:7p
     <span class="sp"></span>
     <div class="acts"><button type="button" id="zero">Nolkan poin</button><button type="button" id="clr" class="warn">Hapus semua</button></div>
   </form>
-  <div class="thwrap"><button type="button" id="th" aria-label="Ganti tema" title="Ganti tema"></button></div>
+  <div class="thwrap"><button type="button" id="th" aria-label="Ganti tema" title="Ganti tema"></button><button type="button" id="lg">Login panitia</button></div>
+  <form class="panel" id="lgf" hidden style="justify-content:center"><input id="lem" type="email" placeholder="Email panitia" required autocomplete="username" aria-label="Email panitia"><input id="lpw" type="password" placeholder="Sandi" required autocomplete="current-password" aria-label="Sandi"><button class="pri" type="submit">Masuk</button><span class="sub" id="lgm"></span></form>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-var KEY="fishit-scoreboard-v1",seq=0,P=[],left=1800,total=1800,endAt=0,tm=null,lts=0;
+var KEY="fishit-scoreboard-v1",seq=0,P=[],left=1800,total=1800,endAt=0,tm=null,lts=0,VIEW=true,LOCAL=false,off=0,first=true,REF=null,AUTH=null;
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function snap(){return{v:2,ts:Date.now(),p:P,tot:total,left:left,end:tm?endAt:0}}
+function now(){return Date.now()+off}
+function snap(){return{v:2,ts:now(),p:P,tot:total,left:left,end:tm?endAt:0}}
 function idb(cb){try{var r=indexedDB.open("fishit",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv")};r.onsuccess=function(){cb(r.result)};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
 function idbPut(o){idb(function(d){if(!d)return;try{d.transaction("kv","readwrite").objectStore("kv").put(o,"s")}catch(e){}})}
 function idbGet(f){idb(function(d){if(!d)return f(null);try{var q=d.transaction("kv").objectStore("kv").get("s");q.onsuccess=function(){f(q.result||null)};q.onerror=function(){f(null)}}catch(e){f(null)}})}
-function save(){var o=snap();lts=o.ts;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}idbPut(o)}
-function apply(v){clearInterval(tm);tm=null;if(Array.isArray(v)){P=v;return}if(v&&Array.isArray(v.p)){P=v.p;total=v.tot>0?v.tot:1800;left=typeof v.left==="number"?v.left:total;if(v.end>0){left=Math.max(0,Math.round((v.end-Date.now())/1000));if(left>0){endAt=v.end;tm=setInterval(tick,250)}}}}
+function save(){if(VIEW)return;var o=snap();lts=o.ts;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}idbPut(o);try{if(REF)REF.set(o).catch(function(){$("mode").textContent="Gagal menyimpan"})}catch(e){}}
+function apply(v){clearInterval(tm);tm=null;if(Array.isArray(v)){P=v;return}if(v&&Array.isArray(v.p)){P=v.p;total=v.tot>0?v.tot:1800;left=typeof v.left==="number"?v.left:total;if(v.end>0){left=Math.max(0,Math.round((v.end-now())/1000));if(left>0){endAt=v.end;tm=setInterval(tick,250)}}}}
 function fix(){seq=0;P.forEach(function(p){seq=Math.max(seq,p.t||0)});P.forEach(function(p){if(!p.t)p.t=++seq})}
 function load(){var v=null;try{v=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}apply(v);lts=(v&&v.ts)||0}
 function $(i){return document.getElementById(i)}
@@ -117,23 +128,23 @@ function render(){
   $("more").textContent=s.length+" pemain";
 }
 function fmt(n){var h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60,p=function(x){return String(x).padStart(2,"0")};return h?h+":"+p(m)+":"+p(s):p(m)+":"+p(s)}
-function paint(){var t=$("time");if(tm||document.activeElement!==t)t.value=fmt(left);t.readOnly=!!tm;t.className=(tm?"run":(left===0?"end":""))+(total>=3600?" hr":"");$("go").textContent=tm?"Jeda":(left===0?"Selesai":"Mulai");$("go").disabled=left===0&&!tm}
-function tick(){left=Math.max(0,Math.round((endAt-Date.now())/1000));if(left===0){clearInterval(tm);tm=null;save()}paint()}
+function paint(){var t=$("time");if(tm||document.activeElement!==t)t.value=fmt(left);t.readOnly=!!tm||VIEW;t.className=(tm?"run":(left===0?"end":""))+(total>=3600?" hr":"");$("go").textContent=tm?"Jeda":(left===0?"Selesai":"Mulai");$("go").disabled=left===0&&!tm}
+function tick(){left=Math.max(0,Math.round((endAt-now())/1000));if(left===0){clearInterval(tm);tm=null;save()}paint()}
 function parseT(s){s=String(s).trim().replace(/[.,;]/g,":");var m=s.split(":").map(function(x){return parseInt(x,10)||0}),t;if(m.length>=3)t=m[0]*3600+m[1]*60+m[2];else if(m.length===2)t=m[0]*60+m[1];else t=m[0]*60;return t<1?0:Math.min(359999,t)}
-$("go").onclick=function(){if(tm){clearInterval(tm);tm=null;save();paint();return}if(left===0)return;endAt=Date.now()+left*1000;tm=setInterval(tick,250);save();paint()};
-$("rs").onclick=function(){clearInterval(tm);tm=null;left=total;save();paint()};
+$("go").onclick=function(){if(VIEW)return;if(tm){clearInterval(tm);tm=null;save();paint();return}if(left===0)return;endAt=now()+left*1000;tm=setInterval(tick,250);save();paint()};
+$("rs").onclick=function(){if(VIEW)return;clearInterval(tm);tm=null;left=total;save();paint()};
 $("time").onfocus=function(){this.select()};
 $("time").onkeydown=function(e){if(e.key==="Enter")this.blur()};
-$("time").onchange=function(){if(!tm){var t=parseT(this.value);if(t){total=t;left=t}}this.value=fmt(left);save();paint()};
+$("time").onchange=function(){if(VIEW){this.value=fmt(left);return}if(!tm){var t=parseT(this.value);if(t){total=t;left=t}}this.value=fmt(left);save();paint()};
 document.addEventListener("click",function(e){
-  var b=e.target.closest("button[data-a]");if(!b)return;
+  var b=e.target.closest("button[data-a]");if(!b||VIEW)return;
   var p=P.find(function(x){return x.id===b.dataset.id});if(!p)return;
   var st=1;
   if(b.dataset.a==="p"){p.s+=st;p.t=++seq}
   if(b.dataset.a==="m"){var o=p.s;p.s=Math.max(0,p.s-st);if(p.s!==o)p.t=++seq}
   if(b.dataset.a==="x")P=P.filter(function(x){return x!==p});
   save();render()});
-$("add").onsubmit=function(e){e.preventDefault();var u=$("dn").value.trim();if(!u)return;
+$("add").onsubmit=function(e){e.preventDefault();if(VIEW)return;var u=$("dn").value.trim();if(!u)return;
   P.push({id:uid(),u:u,d:u,s:0,t:++seq});$("dn").value="";$("dn").focus();save();render()};
 function twice(btn,label,fn){var t=null;btn.onclick=function(){
   if(t){clearTimeout(t);t=null;btn.textContent=label;fn();return}
@@ -145,7 +156,13 @@ function setTheme(t,store){document.documentElement.dataset.theme=t;$("th").text
 $("th").onclick=function(){setTheme(curTheme()==="dark"?"light":"dark",true)};
 try{var th=localStorage.getItem("fishit-theme");if(th==="dark"||th==="light")document.documentElement.dataset.theme=th}catch(e){}
 setTheme(curTheme(),false);
-load();fix();render();paint();idbGet(function(r){if(r&&r.ts>lts){apply(r);lts=r.ts;fix();render();paint()}});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+var CFG={apiKey:"AIzaSyChAieWPYX97omPc3TxnGqlmGf_nMfCm50",authDomain:"galatama-533b8.firebaseapp.com",databaseURL:"https://galatama-533b8-default-rtdb.firebaseio.com",projectId:"galatama-533b8",storageBucket:"galatama-533b8.firebasestorage.app",messagingSenderId:"33479961",appId:"1:33479961:web:c467305cb30e7e673bf988"};
+function fromRemote(v){if(!v||!v.ts)return;if(!first&&v.ts<=lts)return;first=false;lts=v.ts;var a=v.p?(Array.isArray(v.p)?v.p:Object.keys(v.p).map(function(k){return v.p[k]})):[];P=a.filter(Boolean);apply({p:P,tot:v.tot,left:v.left,end:v.end});fix();render();paint()}
+function setMode(){document.body.classList.toggle("view",VIEW);var m=$("mode");m.textContent=LOCAL?"Mode lokal":(VIEW?"Hanya melihat":"Mode panitia");m.className="bd"+(VIEW?"":" on");var b=$("lg");b.textContent=VIEW?"Login panitia":"Keluar";b.hidden=LOCAL;if(!VIEW)$("lgf").hidden=true;render();paint()}
+if(typeof firebase!=="undefined"){try{firebase.initializeApp(CFG);var DB=firebase.database();REF=DB.ref("board");AUTH=firebase.auth();DB.ref(".info/serverTimeOffset").on("value",function(s){off=s.val()||0});REF.on("value",function(s){fromRemote(s.val())},function(){$("mode").textContent="Gagal memuat data"});AUTH.onAuthStateChanged(function(u){VIEW=!u;setMode()})}catch(e){LOCAL=true;VIEW=false}}else{LOCAL=true;VIEW=false}
+$("lg").onclick=function(){if(AUTH&&AUTH.currentUser){AUTH.signOut();return}var f=$("lgf");f.hidden=!f.hidden;if(!f.hidden)$("lem").focus()};
+$("lgf").onsubmit=function(e){e.preventDefault();if(!AUTH)return;$("lgm").textContent="";AUTH.signInWithEmailAndPassword($("lem").value.trim(),$("lpw").value).then(function(){$("lpw").value="";$("lgf").hidden=true}).catch(function(x){$("lgm").textContent=/api-key/.test(x.code||"")?"Kunci API salah, periksa firebaseConfig.":"Email atau sandi salah."})};
+if(LOCAL)load();fix();setMode();idbGet(function(r){if(r&&r.ts>lts&&LOCAL){apply(r);lts=r.ts;fix();render();paint()}});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 </script>
 </body>
 </html>
